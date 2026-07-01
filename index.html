@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents de sécurité — Allez Energies Bretagne</title>
+<meta name="description" content="Consultation des documents de sécurité">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!--
+  ======================================================================
+  COMMENT MODIFIER CETTE PAGE
+  ======================================================================
+  Toutes les informations affichées (nom de l'organisation, catégories,
+  documents) se trouvent dans le bloc de données tout en bas de ce
+  fichier (bloc identifié par "site-data").
+
+  Depuis cette version, chaque document peut aussi porter un champ
+  "path" (une liste de noms de sous-dossiers) pour être classé dans
+  une arborescence façon explorateur de fichiers, à l'intérieur de sa
+  catégorie. Voir le commentaire juste au-dessus du bloc de données
+  pour le détail, et le README.md pour des exemples.
+
+  Pour ajouter, modifier ou supprimer un document, éditez uniquement
+  ce bloc. Consultez le fichier README.md fourni avec ce site pour
+  des instructions détaillées, pas à pas.
+  ======================================================================
+-->
+
+<style>
+  :root{
+    --ink:#14171A;
+    --ink-soft:#4B5259;
+    --paper:#F7F8F9;
+    --card:#FFFFFF;
+    --line:#E2E5E9;
+    --yellow:#F5B700;
+    --red:#E43C53;
+    --brand-red-deep:#C13346;
+    --blue:#0B5FA5;
+    --green:#1C7C54;
+    --slate:#5B6470;
+    --focus:#0B5FA5;
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+
+  :focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
+  /* -------- header (couleurs de marque) -------- */
+  header{
+    position:relative;
+    overflow:hidden;
+    background:var(--brand-red-deep);
+    color:#fff;
+    padding:26px 20px 24px;
+  }
+  .header-decor{
+    position:absolute;
+    top:-30px;
+    right:-30px;
+    width:200px;
+    height:200px;
+    pointer-events:none;
+  }
+  .header-inner{
+    position:relative;
+    max-width:680px;
+    margin:0 auto;
+  }
+  .brand-logo{
+    display:block;
+    max-width:190px;
+    width:45vw;
+    height:auto;
+    border-radius:8px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .brand-fallback{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    color:#fff;
+    margin:0 0 16px;
+  }
+  .brand-fallback span{
+    display:block;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:.03em;
+    text-transform:none;
+    color:#FBEAEC;
+    margin-top:2px;
+  }
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:clamp(24px,6vw,32px);
+    letter-spacing:.01em;
+    text-transform:uppercase;
+    margin:0 0 10px;
+    line-height:1.15;
+  }
+  .updated-line{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:13px;
+    color:#FBEAEC;
+    margin:0;
+  }
+  .updated-line svg{flex:none;}
+
+  /* -------- controls -------- */
+  .controls{
+    max-width:680px;
+    margin:0 auto;
+    padding:18px 20px 4px;
+  }
+  .search-wrap{
+    position:relative;
+    margin-bottom:14px;
+  }
+  .search-wrap svg{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-soft);
+  }
+  #search{
+    width:100%;
+    padding:12px 14px 12px 40px;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--card);
+    color:var(--ink);
+  }
+  #search::placeholder{color:#8B929A;}
+
+  /* -------- breadcrumb (fil d'Ariane) -------- */
+  .breadcrumb{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:2px;
+    margin-bottom:6px;
+    min-height:26px;
+  }
+  .breadcrumb[hidden]{display:none;}
+  .breadcrumb button{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    background:none;
+    border:none;
+    padding:3px 5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .breadcrumb button:hover{color:var(--ink);background:var(--line);}
+  .breadcrumb .crumb-current{
+    font-weight:600;
+    color:var(--ink);
+    padding:3px 5px;
+    font-size:13px;
+  }
+  .breadcrumb .sep{color:#C7CCD1;font-size:12px;}
+
+  /* -------- content -------- */
+  main{
+    max-width:680px;
+    margin:0 auto;
+    padding:8px 20px 40px;
+  }
+  .section-heading{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:24px 0 10px;
+  }
+  .section-heading:first-child{margin-top:6px;}
+
+  /* -------- folder tiles -------- */
+  .folder-grid{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .folder-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:5px solid var(--cat-color,var(--ink));
+    border-radius:var(--radius);
+    cursor:pointer;
+    width:100%;
+    text-align:left;
+    font-family:inherit;
+  }
+  .folder-icon{
+    flex:none;
+    width:36px;height:36px;
+    border-radius:8px;
+    background:color-mix(in srgb, var(--cat-color,var(--ink)) 14%, white);
+    color:var(--cat-color,var(--ink));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .folder-body{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .folder-label{font-weight:600;font-size:15px;margin:0 0 2px;}
+  .folder-count{font-size:12.5px;color:var(--ink-soft);margin:0;}
+  .folder-chevron{flex:none;color:#C7CCD1;}
+
+  .doc-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:5px solid var(--cat-color,var(--ink));
+    border-radius:var(--radius);
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .doc-main{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:14px 14px;
+    text-decoration:none;
+    color:var(--ink);
+    cursor:pointer;
+    background:none;
+    border:none;
+    width:100%;
+    text-align:left;
+    font-family:inherit;
+  }
+  .doc-icon{
+    flex:none;
+    width:36px;height:36px;
+    border-radius:8px;
+    background:color-mix(in srgb, var(--cat-color,var(--ink)) 14%, white);
+    color:var(--cat-color,var(--ink));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .doc-body{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .doc-title{
+    font-weight:600;
+    font-size:15.5px;
+    margin:0 0 3px;
+  }
+  .doc-desc{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 6px;
+  }
+  .doc-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:#8B929A;
+  }
+  .badge{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    padding:2px 7px;
+    border-radius:4px;
+    background:color-mix(in srgb, var(--cat-color,var(--ink)) 16%, white);
+    color:var(--cat-color,var(--ink));
+  }
+  .doc-chevron{
+    flex:none;
+    color:var(--ink-soft);
+    transition:transform .18s ease;
+    margin-top:6px;
+  }
+  .doc-chevron.open{transform:rotate(180deg);}
+  .doc-external{flex:none;color:var(--ink-soft);margin-top:8px;}
+
+  .doc-path-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    width:100%;
+    padding:7px 14px;
+    background:var(--paper);
+    border:none;
+    border-bottom:1px solid var(--line);
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-align:left;
+  }
+  .doc-path-pill:hover{color:var(--ink);}
+  .doc-path-pill svg{flex:none;}
+
+  .doc-content{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .22s ease;
+    border-top:1px solid var(--line);
+  }
+  .doc-content.open{max-height:600px;}
+  .doc-content-inner{
+    padding:12px 14px 16px 62px;
+    font-size:14px;
+    color:var(--ink);
+    white-space:pre-line;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .doc-chevron, .doc-content{transition:none;}
+  }
+
+  /* -------- empty state -------- */
+  .empty-state{
+    text-align:center;
+    padding:48px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state svg{color:#C7CCD1;margin-bottom:10px;}
+  .empty-state p{margin:0 0 4px;font-size:14.5px;}
+  .empty-state button{
+    margin-top:12px;
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:999px;
+    border:1.5px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+  }
+
+  .load-error{
+    max-width:680px;
+    margin:24px auto;
+    padding:16px 18px;
+    border:1.5px solid var(--red);
+    background:color-mix(in srgb, var(--red) 8%, white);
+    border-radius:var(--radius);
+    color:var(--red);
+    font-size:14px;
+  }
+
+  footer{
+    max-width:680px;
+    margin:0 auto;
+    padding:10px 20px 40px;
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+  footer .foot-line{
+    border-top:1px solid var(--line);
+    padding-top:16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="header-decor" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M100 15 L185 185 L135 185 L100 105 L65 185 L15 185 Z" fill="#ffffff" opacity="0.09"/>
+  </svg>
+  <div class="header-inner">
+    <img class="brand-logo" src="assets/logo.jpg" alt="ALLEZ ENERGIES — Groupe Allez" id="brand-logo" onerror="this.style.display='none'; document.getElementById('brand-fallback').hidden=false;">
+    <p class="brand-fallback" id="brand-fallback" hidden>ALLEZ ENERGIES <span>— Groupe Allez</span></p>
+    <h1 id="site-title">Documents de sécurité</h1>
+    <p class="updated-line">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span id="last-updated">Mis à jour le —</span>
+    </p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" type="text" placeholder="Rechercher un document…" autocomplete="off">
+  </div>
+  <nav class="breadcrumb" id="breadcrumb" aria-label="Fil d'Ariane" hidden></nav>
+</div>
+
+<main id="main"></main>
+
+<footer>
+  <div class="foot-line">
+    <p id="footer-text">Pour toute question, contactez le responsable sécurité de votre site.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+
+  var mainEl = document.getElementById('main');
+  var breadcrumbEl = document.getElementById('breadcrumb');
+  var searchEl = document.getElementById('search');
+
+  var state = { data:null, category:null, path:[], query:'' };
+
+  function loadData(){
+    try{
+      var el = document.getElementById('site-data');
+      if(!el) throw new Error('site-data introuvable');
+      return JSON.parse(el.textContent);
+    }catch(e){
+      showLoadError();
+      return null;
+    }
+  }
+
+  function showLoadError(){
+    mainEl.innerHTML =
+      '<div class="load-error">' +
+      '<strong>La liste des documents n\'a pas pu être chargée.</strong><br>' +
+      'Le bloc de données en bas du fichier contient probablement une erreur ' +
+      'de syntaxe JSON (une virgule ou un guillemet manquant ou en trop). ' +
+      'Vérifiez la dernière modification apportée, ou consultez le README.md ' +
+      'pour la structure attendue.' +
+      '</div>';
+  }
+
+  function fmtDate(iso){
+    if(!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if(isNaN(d)) return iso;
+    return d.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  }
+
+  function catById(id){
+    return state.data.categories.find(function(c){return c.id === id;});
+  }
+
+  function icon(type){
+    if(type === 'pdf'){
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h1.5a1.5 1.5 0 0 1 0 3H9v-3zm0 3v2"/></svg>';
+    }
+    if(type === 'lien'){
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15 21 3"/><path d="M15 3h6v6"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+    }
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>';
+  }
+
+  function folderIconSvg(size){
+    size = size || 20;
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>';
+  }
+
+  function homeIconSvg(){
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
+  }
+
+  function chevronRightSvg(){
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+  }
+
+  function badgeLabel(type){
+    if(type === 'pdf') return 'PDF';
+    if(type === 'lien') return 'LIEN';
+    return 'TEXTE';
+  }
+
+  function matchesQuery(doc, q){
+    if(!q) return true;
+    q = q.toLowerCase();
+    var hay = [doc.title, doc.description, doc.content].filter(Boolean).join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function pluralize(n, word){
+    return n + ' ' + word + (n > 1 ? 's' : '');
+  }
+
+  function pathStartsWith(docPath, prefix){
+    for(var i=0;i<prefix.length;i++){
+      if(docPath[i] !== prefix[i]) return false;
+    }
+    return true;
+  }
+
+  function docsInScope(catId, pathPrefix){
+    return state.data.documents.filter(function(doc){
+      if(doc.category !== catId) return false;
+      return pathStartsWith(doc.path || [], pathPrefix);
+    });
+  }
+
+  function nextSegments(catId, pathPrefix){
+    var seen = [];
+    docsInScope(catId, pathPrefix).forEach(function(doc){
+      var p = doc.path || [];
+      if(p.length > pathPrefix.length){
+        var seg = p[pathPrefix.length];
+        if(seen.indexOf(seg) === -1) seen.push(seg);
+      }
+    });
+    return seen.sort(function(a,b){ return a.localeCompare(b, 'fr'); });
+  }
+
+  function docsAtExactLevel(catId, pathPrefix){
+    return docsInScope(catId, pathPrefix).filter(function(doc){
+      return (doc.path || []).length === pathPrefix.length;
+    });
+  }
+
+  function render(){
+    var d = state.data;
+    document.title = (d.organisation ? d.organisation + ' — ' : '') + (d.siteTitle || 'Documents de sécurité');
+    document.getElementById('site-title').textContent = d.siteTitle || 'Documents de sécurité';
+    document.getElementById('last-updated').textContent = 'Mis à jour le ' + fmtDate(d.lastUpdated);
+    document.getElementById('footer-text').textContent = d.footerText || document.getElementById('footer-text').textContent;
+
+    renderBreadcrumb();
+    renderMain();
+  }
+
+  function goHome(){ state.category = null; state.path = []; render(); }
+  function goCategory(catId){ state.category = catId; state.path = []; render(); }
+  function goPath(catId, path){ state.category = catId; state.path = path.slice(); render(); }
+
+  function renderBreadcrumb(){
+    breadcrumbEl.innerHTML = '';
+
+    if(state.query.trim() || !state.category){
+      breadcrumbEl.hidden = true;
+      return;
+    }
+    breadcrumbEl.hidden = false;
+
+    var cat = catById(state.category);
+
+    var homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.innerHTML = homeIconSvg() + '<span>Accueil</span>';
+    homeBtn.addEventListener('click', goHome);
+    breadcrumbEl.appendChild(homeBtn);
+
+    breadcrumbEl.appendChild(sepEl());
+
+    if(state.path.length === 0){
+      var catCurrent = document.createElement('span');
+      catCurrent.className = 'crumb-current';
+      catCurrent.textContent = cat ? cat.label : '';
+      breadcrumbEl.appendChild(catCurrent);
+    }else{
+      var catBtn = document.createElement('button');
+      catBtn.type = 'button';
+      catBtn.textContent = cat ? cat.label : '';
+      catBtn.addEventListener('click', function(){ goCategory(state.category); });
+      breadcrumbEl.appendChild(catBtn);
+    }
+
+    state.path.forEach(function(seg, i){
+      breadcrumbEl.appendChild(sepEl());
+      var isLast = (i === state.path.length - 1);
+      if(isLast){
+        var cur = document.createElement('span');
+        cur.className = 'crumb-current';
+        cur.textContent = seg;
+        breadcrumbEl.appendChild(cur);
+      }else{
+        var segBtn = document.createElement('button');
+        segBtn.type = 'button';
+        segBtn.textContent = seg;
+        segBtn.addEventListener('click', function(){ goPath(state.category, state.path.slice(0, i+1)); });
+        breadcrumbEl.appendChild(segBtn);
+      }
+    });
+  }
+
+  function sepEl(){
+    var s = document.createElement('span');
+    s.className = 'sep';
+    s.textContent = '/';
+    return s;
+  }
+
+  function renderMain(){
+    mainEl.innerHTML = '';
+    var q = state.query.trim();
+
+    if(q){
+      renderSearchResults(q);
+    }else if(!state.category){
+      renderHome();
+    }else{
+      renderFolder();
+    }
+  }
+
+  function renderHome(){
+    var heading = document.createElement('p');
+    heading.className = 'section-heading';
+    heading.textContent = 'Dossiers';
+    mainEl.appendChild(heading);
+
+    var grid = document.createElement('div');
+    grid.className = 'folder-grid';
+    state.data.categories.forEach(function(cat){
+      var count = docsInScope(cat.id, []).length;
+      grid.appendChild(makeFolderTile(cat.label, cat.color, count, function(){
+        goCategory(cat.id);
+      }));
+    });
+    mainEl.appendChild(grid);
+  }
+
+  function renderFolder(){
+    var cat = catById(state.category);
+    var segs = nextSegments(state.category, state.path);
+    var docsHere = docsAtExactLevel(state.category, state.path);
+
+    if(segs.length === 0 && docsHere.length === 0){
+      renderEmptyFolder();
+      return;
+    }
+
+    if(segs.length){
+      var h = document.createElement('p');
+      h.className = 'section-heading';
+      h.textContent = 'Dossiers';
+      mainEl.appendChild(h);
+
+      var grid = document.createElement('div');
+      grid.className = 'folder-grid';
+      segs.forEach(function(seg){
+        var nextPath = state.path.concat([seg]);
+        var count = docsInScope(state.category, nextPath).length;
+        grid.appendChild(makeFolderTile(seg, cat.color, count, function(){
+          goPath(state.category, nextPath);
+        }));
+      });
+      mainEl.appendChild(grid);
+    }
+
+    if(docsHere.length){
+      var h2 = document.createElement('p');
+      h2.className = 'section-heading';
+      h2.textContent = 'Documents';
+      mainEl.appendChild(h2);
+      docsHere.forEach(function(doc){
+        mainEl.appendChild(renderCard(doc, cat, {}));
+      });
+    }
+  }
+
+  function renderEmptyFolder(){
+    mainEl.innerHTML =
+      '<div class="empty-state">' +
+      folderIconSvg(34) +
+      '<p><strong>Ce dossier ne contient aucun document pour le moment.</strong></p>' +
+      '<p>Ajoutez-en un depuis GitHub — voir le README.md.</p>' +
+      '</div>';
+  }
+
+  function renderSearchResults(q){
+    var matches = state.data.documents.filter(function(doc){ return matchesQuery(doc, q); });
+
+    if(matches.length === 0){
+      mainEl.innerHTML =
+        '<div class="empty-state">' +
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>' +
+        '<p><strong>Aucun document ne correspond à votre recherche.</strong></p>' +
+        '<p>Essayez un autre mot-clé, ou effacez la recherche pour retrouver vos dossiers.</p>' +
+        '<button type="button" id="reset-filters">Effacer la recherche</button>' +
+        '</div>';
+      document.getElementById('reset-filters').addEventListener('click', function(){
+        state.query = '';
+        searchEl.value = '';
+        render();
+      });
+      return;
+    }
+
+    var heading = document.createElement('p');
+    heading.className = 'section-heading';
+    heading.textContent = pluralize(matches.length, 'résultat') + ' pour «\u00A0' + q + '\u00A0»';
+    mainEl.appendChild(heading);
+
+    matches.forEach(function(doc){
+      var cat = catById(doc.category);
+      mainEl.appendChild(renderCard(doc, cat, { showPath:true }));
+    });
+  }
+
+  function makeFolderTile(label, color, count, onClick){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'folder-card';
+    b.style.setProperty('--cat-color', color);
+    b.innerHTML =
+      '<span class="folder-icon">' + folderIconSvg(18) + '</span>' +
+      '<span class="folder-body">' +
+        '<span class="folder-label">' + escapeHtml(label) + '</span>' +
+        '<span class="folder-count">' + pluralize(count, 'document') + '</span>' +
+      '</span>' +
+      '<span class="folder-chevron">' + chevronRightSvg() + '</span>';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderCard(doc, cat, opts){
+    opts = opts || {};
+    var card = document.createElement('div');
+    card.className = 'doc-card';
+    card.style.setProperty('--cat-color', cat ? cat.color : '#14171A');
+
+    if(opts.showPath){
+      var crumbs = [cat ? cat.label : ''].concat(doc.path || []).filter(Boolean);
+      var pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'doc-path-pill';
+      pill.innerHTML = folderIconSvg(13) + '<span>' + escapeHtml(crumbs.join(' / ')) + '</span>';
+      pill.addEventListener('click', function(){
+        state.query = '';
+        searchEl.value = '';
+        goPath(doc.category, doc.path || []);
+      });
+      card.appendChild(pill);
+    }
+
+    var isText = doc.type === 'text';
+    var mainTag = isText ? 'button' : 'a';
+    var main = document.createElement(mainTag);
+    main.className = 'doc-main';
+    if(isText){
+      main.type = 'button';
+      main.setAttribute('aria-expanded', 'false');
+    }else{
+      main.href = doc.type === 'pdf' ? doc.file : doc.url;
+      main.target = '_blank';
+      main.rel = 'noopener';
+    }
+
+    var metaBits = [badgeLabelHtml(doc.type)];
+    if(doc.updated) metaBits.push('maj ' + fmtDate(doc.updated));
+
+    main.innerHTML =
+      '<span class="doc-icon">' + icon(doc.type) + '</span>' +
+      '<span class="doc-body">' +
+        '<span class="doc-title">' + escapeHtml(doc.title) + '</span>' +
+        (doc.description ? '<span class="doc-desc">' + escapeHtml(doc.description) + '</span>' : '') +
+        '<span class="doc-meta">' + metaBits.join(' · ') + '</span>' +
+      '</span>' +
+      (isText
+        ? '<svg class="doc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>'
+        : '<svg class="doc-external" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15 21 3"/><path d="M15 3h6v6"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>');
+
+    card.appendChild(main);
+
+    if(isText){
+      var content = document.createElement('div');
+      content.className = 'doc-content';
+      content.innerHTML = '<div class="doc-content-inner">' + escapeHtml(doc.content || '') + '</div>';
+      card.appendChild(content);
+
+      main.addEventListener('click', function(){
+        var isOpen = content.classList.toggle('open');
+        main.querySelector('.doc-chevron').classList.toggle('open', isOpen);
+        main.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
+    return card;
+  }
+
+  function badgeLabelHtml(type){
+    return '<span class="badge">' + badgeLabel(type) + '</span>';
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  searchEl.addEventListener('input', function(){
+    state.query = searchEl.value;
+    renderBreadcrumb();
+    renderMain();
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var loaded = loadData();
+    if(loaded){
+      state.data = loaded;
+      render();
+    }
+  });
+
+})();
+</script>
+
+<!--
+  ======================================================================
+  BLOC DE DONNÉES — modifiez uniquement ce qui est entre { et } ci-dessous
+  ======================================================================
+  - "organisation"   : le nom affiché en haut de page
+  - "siteTitle"       : le titre principal
+  - "lastUpdated"     : date globale au format AAAA-MM-JJ
+  - "footerText"      : texte de bas de page (contact, etc.)
+  - "categories"      : liste des catégories. "color" est un code
+                        couleur (ex: "#0B5FA5"). Vous pouvez ajouter
+                        autant de catégories que nécessaire.
+  - "documents"       : liste des documents. Champs :
+      "title"       : titre du document (obligatoire)
+      "category"    : doit correspondre à un "id" de catégorie
+      "path"        : FACULTATIF — liste de noms de sous-dossiers,
+                      ex: ["Bâtiment A"] ou ["Bâtiment A", "Local technique"].
+                      Pas de "path" (ou une liste vide []) = le document
+                      apparaît directement à la racine de sa catégorie.
+                      Les sous-dossiers sont créés automatiquement dès
+                      qu'un nom y est utilisé : inutile de les déclarer
+                      ailleurs. Réutilisez exactement le même nom (même
+                      orthographe, mêmes accents) pour ranger plusieurs
+                      documents dans le même sous-dossier.
+      "type"        : "pdf", "text" ou "lien"
+      "description" : courte description (facultatif)
+      "updated"     : date au format AAAA-MM-JJ (facultatif)
+      "file"        : chemin du PDF, ex: "fichiers/mon-document.pdf"
+                      (uniquement si type = "pdf")
+      "content"     : texte affiché directement (uniquement si type = "text")
+      "url"         : lien externe (uniquement si type = "lien")
+
+  Attention à la syntaxe JSON : chaque élément doit être séparé par une
+  virgule, sauf le dernier de chaque liste. Le texte doit être entre
+  guillemets doubles ("comme ceci").
+  ======================================================================
+-->
+<script type="application/json" id="site-data">
+{
+  "organisation": "Allez Energies Bretagne",
+  "siteTitle": "Documents de sécurité",
+  "lastUpdated": "2026-07-01",
+  "footerText": "Pour toute question, contactez le responsable sécurité d'Allez Energies Bretagne — Groupe Allez.",
+  "categories": [
+    { "id": "urgence",  "label": "Consignes d'urgence",   "color": "#E43C53" },
+    { "id": "incendie", "label": "Sécurité incendie",     "color": "#F5B700" },
+    { "id": "secours",  "label": "Premiers secours",      "color": "#1C7C54" },
+    { "id": "locaux",   "label": "Sécurité des locaux",   "color": "#0B5FA5" },
+    { "id": "fds",      "label": "Fiches de données de sécurité (FDS)", "color": "#C1440E" },
+    { "id": "general",  "label": "Consignes générales",   "color": "#5B6470" }
+  ],
+  "documents": [
+    {
+      "title": "Numéros d'urgence",
+      "category": "urgence",
+      "type": "text",
+      "description": "Numéros à composer en cas d'urgence",
+      "updated": "2026-06-01",
+      "content": "Pompiers : 18\nSAMU : 15\nPolice : 17\nNuméro d'urgence européen : 112\nResponsable sécurité du site : à compléter"
+    },
+    {
+      "title": "Plan d'évacuation — Bâtiment A",
+      "category": "urgence",
+      "path": ["Bâtiment A"],
+      "type": "pdf",
+      "description": "Itinéraires d'évacuation et points de rassemblement",
+      "updated": "2026-06-15",
+      "file": "fichiers/plan-evacuation-batiment-a.pdf"
+    },
+    {
+      "title": "Plan d'évacuation — Bâtiment B",
+      "category": "urgence",
+      "path": ["Bâtiment B"],
+      "type": "pdf",
+      "description": "Itinéraires d'évacuation et points de rassemblement",
+      "updated": "2026-06-15",
+      "file": "fichiers/plan-evacuation-batiment-b.pdf"
+    },
+    {
+      "title": "Consignes en cas d'incendie",
+      "category": "incendie",
+      "type": "pdf",
+      "description": "Conduite à tenir en cas de départ de feu",
+      "updated": "2026-05-20",
+      "file": "fichiers/consignes-incendie.pdf"
+    },
+    {
+      "title": "Emplacement des extincteurs",
+      "category": "incendie",
+      "type": "text",
+      "description": "Liste des extincteurs par étage",
+      "updated": "2026-05-20",
+      "content": "Rez-de-chaussée : hall d'entrée, cuisine\nÉtage 1 : couloir principal, salle serveurs\nÉtage 2 : couloir principal"
+    },
+    {
+      "title": "Registre de sécurité incendie",
+      "category": "incendie",
+      "path": ["Bâtiment A"],
+      "type": "pdf",
+      "description": "Registre réglementaire du bâtiment A",
+      "updated": "2026-05-20",
+      "file": "fichiers/registre-securite-incendie-batiment-a.pdf"
+    },
+    {
+      "title": "Trousse et défibrillateur",
+      "category": "secours",
+      "type": "text",
+      "description": "Emplacement du matériel de premiers secours",
+      "updated": "2026-04-10",
+      "content": "Trousse de premiers secours : accueil, rez-de-chaussée\nDéfibrillateur (DAE) : hall d'entrée, à côté de l'ascenseur\nSauveteurs secouristes du travail : à compléter"
+    },
+    {
+      "title": "Règlement intérieur — Sécurité des locaux",
+      "category": "locaux",
+      "type": "pdf",
+      "description": "Accès, badges, horaires et consignes générales",
+      "updated": "2026-03-01",
+      "file": "fichiers/reglement-securite-locaux.pdf"
+    },
+    {
+      "title": "Consignes d'accès — Local technique",
+      "category": "locaux",
+      "path": ["Bâtiment A", "Local technique"],
+      "type": "pdf",
+      "description": "Exemple de sous-dossier à deux niveaux (Bâtiment A > Local technique)",
+      "updated": "2026-03-01",
+      "file": "fichiers/consignes-acces-local-technique.pdf"
+    },
+    {
+      "title": "FDS — Gazole Non Routier (GNR)",
+      "category": "fds",
+      "path": ["Carburants"],
+      "type": "pdf",
+      "description": "TotalEnergies — Liquide et vapeurs inflammables, nocif par inhalation, cancérogène suspecté (H351). Voir EPI requis en section 8.",
+      "updated": "2024-01-17",
+      "file": "fichiers/carburants/fds-gazole-non-routier-gnr-totalenergies.pdf"
+    },
+    {
+      "title": "Consignes générales de sécurité",
+      "category": "general",
+      "type": "text",
+      "description": "Rappel des règles de base sur site",
+      "updated": "2026-01-10",
+      "content": "Port des EPI obligatoire dans les zones signalées.\nInterdiction de fumer en dehors des zones dédiées.\nSignaler tout incident au responsable sécurité, même mineur."
+    }
+  ]
+}
+</script>
+
+</body>
+</html>
